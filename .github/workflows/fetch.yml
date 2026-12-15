@@ -1,0 +1,48 @@
+name: Fill Imgur mirror
+on:
+  schedule:
+    - cron: '41 3,15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: logo-mirror-main
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch missing originals (at most 1000, one request per second)
+        run: node fetch.mjs --apply --cap=1000
+      - name: Commit once if changed
+        run: |
+          if test -n "$(git status --porcelain)"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add imgur manifest.json index.csv missing.json unsupported.json fetch-state.json README.md
+            git commit -m 'Fill missing Imgur originals and update coverage'
+            git push origin HEAD:main
+          fi
+      # GITHUB_TOKEN commits do not trigger branch-based Pages builds. Deploy here.
+      - uses: actions/configure-pages@v5
+      - name: Prepare only public site files
+        run: |
+          mkdir _site
+          cp -r imgur index.html search.js manifest.json index.csv takedowns.json missing.json unsupported.json README.md .nojekyll _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment

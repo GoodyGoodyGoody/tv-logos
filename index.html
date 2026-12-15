@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find a working TV logo</title>
+<style>
+body{font:18px system-ui,sans-serif;max-width:850px;margin:3rem auto;padding:0 1rem;line-height:1.5;color:#182333;background:#f6f8fb}h1{line-height:1.15}input,button{font:inherit;padding:.65rem;border:1px solid #8894a5;border-radius:.3rem}input{box-sizing:border-box;width:100%;background:white}ul{padding:0;list-style:none}li{background:white;border:1px solid #d3dbe5;margin:1rem 0;padding:1rem;border-radius:.5rem}li img{width:70px;height:70px;object-fit:contain;float:left;margin-right:1rem}li a{overflow-wrap:anywhere}button{margin:.6rem 0;background:#123d69;color:white;cursor:pointer}a{color:#174f89}small{display:block}footer{margin-top:3rem}
+</style>
+<h1>Find a working TV logo</h1>
+<p id="coverage">Being filled. Loading coverage…</p>
+<p>Search for a channel, then copy its logo address into your player or guide.
+These copies work without Imgur. <a href="https://github.com/GoodyGoodyGoody/tv-logos#fix-my-logos">Fix a whole playlist or guide</a>.</p>
+<label for="search">Channel name, country or iptv-org ID</label>
+<input id="search" type="search" placeholder="Search channels" autocomplete="off" disabled>
+<p id="status" role="status" aria-live="polite">Loading the logo index…</p>
+<ul id="results"></ul>
+<footer>Maintained by <a href="https://broadcastatlas.com">Broadcast Atlas</a>.
+Logos belong to their owners. <a href="mailto:info@broadcastatlas.com">Takedown requests</a> · <a href="index.csv">Download index.csv</a></footer>
+<script src="search.js" defer></script>
+</html>
