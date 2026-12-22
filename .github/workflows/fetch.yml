@@ -41,6 +41,7 @@ jobs:
         run: |
           mkdir _site
           cp -r imgur index.html search.js manifest.json index.csv takedowns.json missing.json unsupported.json README.md .nojekyll _site/
+          if [ -d channels ]; then cp -r channels _site/; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

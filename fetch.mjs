@@ -15,7 +15,14 @@ export function imgurFile(url) {
   const match = /^https?:\/\/i\.imgur\.com\/([a-z0-9]+\.(?:png|jpe?g|gif|webp|avif|svg|ico|bmp))(?:\?[^#\s]*)?(?:#[^\s]*)?$/i.exec(url);
   return match ? `imgur/${match[1]}` : null;
 }
+const CHANNEL_FILE_RE = /^channels\/([A-Za-z0-9][A-Za-z0-9._-]*\.[a-z]{2})(?:@([A-Za-z0-9][A-Za-z0-9._-]*))?\.(png|jpe?g|webp)$/;
+export function channelFile(file) {
+  if (typeof file !== 'string' || file.includes('..') || file.includes('\\')) return null;
+  const match = CHANNEL_FILE_RE.exec(file);
+  return match ? { file, channel_id: match[1], feed: match[2] ?? null } : null;
+}
 const validFile = file => typeof file === 'string' && file.startsWith('imgur/') && imgurFile(`https://i.imgur.com/${file.slice(6)}`) === file;
+const validTakedown = file => validFile(file) || channelFile(file) !== null;
 export function catalogSources(logos, channels) {
   if (!Array.isArray(logos) || !Array.isArray(channels) || !channels.length || channels.some(c =>
     !c || typeof c.id !== 'string' || !c.id || typeof c.name !== 'string' || !c.name || !/^[A-Z]{2}$/.test(c.country))) throw new Error('Invalid upstream catalogs');
@@ -104,7 +111,7 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
   const blocked = await optionalJson(join(dir, 'takedowns.json'), []);
   const missing = await optionalJson(join(dir, 'missing.json'), []);
   const state = await optionalJson(join(dir, 'fetch-state.json'), { cursor: '', retry_after: null });
-  if (manifest.version !== 1 || !Array.isArray(manifest.entries) || !Array.isArray(blocked) || !blocked.every(validFile) ||
+  if (manifest.version !== 1 || !Array.isArray(manifest.entries) || !Array.isArray(blocked) || !blocked.every(validTakedown) ||
     !Array.isArray(missing) || missing.some(m => !validFile(m.file) || !Number.isFinite(Date.parse(m.checked_at))) ||
     typeof state.cursor !== 'string' || (state.retry_after !== null && !Number.isFinite(Date.parse(state.retry_after)))) throw new Error('Invalid mirror state');
   const entries = new Map();
@@ -116,6 +123,32 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
   }
   const onDisk = await readdir(join(dir, 'imgur')).catch(error => { if (error.code === 'ENOENT') return []; throw error; });
   if (onDisk.some(name => !entries.has(`imgur/${name}`))) throw new Error('Unindexed image; inspect before updating');
+  const channelsById = new Map(channels.map(c => [c.id, c]));
+  const channelItems = await readdir(join(dir, 'channels'), { withFileTypes: true }).catch(error => {
+    if (error.code === 'ENOENT') return []; throw error;
+  });
+  const channelEntries = [];
+  for (const item of channelItems) {
+    if (item.name.startsWith('.')) continue;
+    if (item.isSymbolicLink() || !item.isFile()) throw new Error('Unexpected entry in channels/');
+    const rel = `channels/${item.name}`;
+    if (blocked.includes(rel)) throw new Error('Taken-down channel logo still on disk');
+    const parsed = channelFile(rel);
+    if (!parsed) continue;
+    const bytes = await readFile(join(dir, rel));
+    const meta = channelsById.get(parsed.channel_id);
+    channelEntries.push({
+      file: rel,
+      channel_id: parsed.channel_id,
+      feed: parsed.feed,
+      channel_ids: [parsed.channel_id],
+      channel_names: meta?.name ? [meta.name] : [],
+      countries: meta?.country ? [meta.country] : [],
+      bytes: bytes.length,
+      sha256: digest(bytes),
+    });
+  }
+  channelEntries.sort((a, b) => compare(a.file, b.file));
   const missingByFile = new Map(missing.map(m => [m.file, m]));
   const pending = sources.filter(s => !blocked.includes(s.file) && !entries.has(s.file) &&
     (!missingByFile.has(s.file) || now - Date.parse(missingByFile.get(s.file).checked_at) >= WEEK));
@@ -154,7 +187,7 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
     const coverage = coverageForCatalog(sorted, absent);
     const files = new Map();
     const putJson = (file, value) => files.set(file, Buffer.from(JSON.stringify(value, null, 2) + '\n'));
-    putJson('manifest.json', { version: 1, entries: sorted, coverage });
+    putJson('manifest.json', { version: 1, entries: sorted, channels: channelEntries, coverage });
     putJson('missing.json', absent);
     putJson('unsupported.json', unsupported);
     putJson('fetch-state.json', state);

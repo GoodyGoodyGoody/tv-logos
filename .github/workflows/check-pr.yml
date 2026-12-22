@@ -1,0 +1,28 @@
+name: Check logo pull request
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check-logos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Always run the checker from the base branch, never from the pull request.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: _base
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: _pr
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check added channel logos
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node _base/check-pr.mjs --repo=_pr --base="$BASE_SHA" --takedowns=_base/takedowns.json

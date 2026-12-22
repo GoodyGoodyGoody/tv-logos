@@ -1,0 +1,43 @@
+name: Add a channel logo
+description: Attach a TV channel logo if you would rather not open a pull request.
+title: "[Logo] "
+labels: ["logo-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to send a channel logo without making a pull request.
+        - **Only the channel's own current logo** (no fan art or screenshots).
+        - **PNG, JPEG, or WebP only** — at most **500 KB**, **100 to 2,000 pixels** on each side, no SVG and no animation.
+        - Logos belong to their respective owners and are removed when they ask (`info@broadcastatlas.com`).
+  - type: input
+    id: channel_id
+    attributes:
+      label: iptv-org Channel ID
+      description: The exact channel ID from https://github.com/iptv-org/database (including capital letters and country code).
+      placeholder: BBCOne.uk
+    validations:
+      required: true
+  - type: input
+    id: feed
+    attributes:
+      label: Feed (optional)
+      description: Only fill this in if the logo is for a specific feed of the channel (for example Alpes for France3.fr@Alpes).
+      placeholder: Alpes
+    validations:
+      required: false
+  - type: textarea
+    id: logo
+    attributes:
+      label: Logo picture
+      description: Drag and drop or paste the PNG, JPEG, or WebP logo file here.
+      placeholder: Drop your logo image here
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Quick check
+      options:
+        - label: This is the channel's own current logo (static PNG, JPEG, or WebP, not SVG or animated).
+          required: true
