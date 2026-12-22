@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const WEEK = 7 * 24 * 60 * 60 * 1000;
-const BUDGET = 900_000_000;
+export const BUDGET = 980_000_000;
 const MAX_IMAGE = 5 * 1024 * 1024;
 const compare = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const unique = values => [...new Set(values.filter(Boolean))].sort(compare);
@@ -95,7 +95,7 @@ function imageFormat(bytes) {
   throw new Error('Not a recognizable original image');
 }
 export async function run({ dir, logos, channels, apply = false, cap = 1000, budget = BUDGET, now = Date.now(), request = fetch,
-  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), onPublication = () => {} }) {
   if (!Number.isInteger(cap) || cap < 1 || cap > 1000) throw new Error('Cap must be 1..1000');
   if (!Number.isInteger(budget) || budget < 1 || budget > BUDGET) throw new Error('Invalid Pages budget');
   const { sources, unsupported } = catalogSources(logos, channels);
@@ -125,9 +125,63 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
   if (!apply) return { mode: 'dry-run', coverage: coverageForCatalog([...entries.values()], missing), unsupported,
     would_fetch: cooling ? [] : candidates.map(s => s.file), pending: pending.length, cooling_until: cooling ? state.retry_after : null };
   const additions = new Map();
+  const readme = await readFile(join(dir, 'README.md'), 'utf8');
+  if (!/<!-- coverage:start -->[\s\S]*?<!-- coverage:end -->/.test(readme)) throw new Error('README coverage marker missing; nothing written');
+  // Measure unchanged files once; rebuild large indexes only near the limit.
+  const generated = new Set(['manifest.json', 'missing.json', 'unsupported.json', 'fetch-state.json', 'index.csv', 'README.md']);
+  async function overhead(path, relative = '') {
+    let total = 0;
+    for (const item of await readdir(path, { withFileTypes: true })) {
+      if (!relative && (item.name === '.git' || item.name === 'imgur')) continue;
+      const name = relative ? `${relative}/${item.name}` : item.name;
+      if (item.isSymbolicLink()) throw new Error('Unexpected symlink');
+      if (item.isDirectory()) total += await overhead(join(path,item.name), name);
+      else if (!generated.has(name)) total += (await readFile(join(path,item.name))).length;
+    }
+    return total;
+  }
+  const fixedBytes = await overhead(dir);
+  // Metadata is additive too: keep historical names and all old files.
+  for (const source of sources) {
+    const entry = entries.get(source.file);
+    if (!entry) continue;
+    for (const key of ['channel_ids', 'channel_names', 'countries']) entry[key] = unique([...entry[key], ...source[key]]);
+  }
+  function publication() {
+    onPublication();
+    const sorted = [...entries.values()].sort((a,b) => compare(a.file,b.file));
+    const absent = [...missingByFile.values()].sort((a,b) => compare(a.file,b.file));
+    const coverage = coverageForCatalog(sorted, absent);
+    const files = new Map();
+    const putJson = (file, value) => files.set(file, Buffer.from(JSON.stringify(value, null, 2) + '\n'));
+    putJson('manifest.json', { version: 1, entries: sorted, coverage });
+    putJson('missing.json', absent);
+    putJson('unsupported.json', unsupported);
+    putJson('fetch-state.json', state);
+    files.set('index.csv', Buffer.from(indexCsv(sorted)));
+    const status = `${coverage.status === 'ready' ? 'Coverage' : 'Being filled'}: **${coverage.mirrored.toLocaleString('en-US')} / ${(coverage.total - coverage.taken_down - coverage.missing).toLocaleString('en-US')} (${coverage.percent}%)** of Imgur logos not known to be unavailable; ${coverage.missing} confirmed missing, ${coverage.taken_down} taken down, ${coverage.unsupported} unsupported URLs excluded (see [unsupported.json](unsupported.json)). Unchecked URLs count toward the target. Announced only at 95% coverage.`;
+    files.set('README.md', Buffer.from(readme.replace(/<!-- coverage:start -->[\s\S]*?<!-- coverage:end -->/, `<!-- coverage:start -->\n${status}\n<!-- coverage:end -->`)));
+    const size = sorted.reduce((sum,e) => sum + e.bytes, 0) + [...files.values()].reduce((sum,b) => sum + b.length, 0) + fixedBytes;
+    return { files, coverage, size };
+  }
   let attempts = 0, stopped = null;
   state.retry_after = cooling ? state.retry_after : null;
+  let published = publication();
+  if (published.size > budget) throw new Error('Pages size budget exceeded by existing publication; nothing written');
+  let upperSize = published.size;
+  const nearLimit = () => upperSize >= budget - 10_000_000;
   for (const source of cooling ? [] : candidates) {
+    if (nearLimit()) {
+      const current = publication();
+      if (current.size > budget) { stopped = 'budget'; break; }
+      published = current;
+      upperSize = current.size;
+      if (published.size === budget) { stopped = 'budget'; break; }
+    }
+    const previousCursor = state.cursor;
+    // Bound cursor/retry/missing rows and changing coverage/README numbers.
+    // JSON escaping can expand a filename, so measure that part explicitly.
+    upperSize += Buffer.byteLength(JSON.stringify(source.file)) * 2 + 4096;
     // Wait AFTER every response too: even slow transfers cannot create request bursts.
     if (attempts) await sleep(1000);
     attempts++;
@@ -154,44 +208,32 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
       const bytes = await boundedBytes(response, MAX_IMAGE);
       const format = imageFormat(bytes);
       additions.set(source.file, bytes);
-      entries.set(source.file, { ...source, format, width: null, height: null, bytes: bytes.length, sha256: digest(bytes) });
+      const entry = { ...source, format, width: null, height: null, bytes: bytes.length, sha256: digest(bytes) };
+      entries.set(source.file, entry);
+      const previousMissing = missingByFile.get(source.file);
       missingByFile.delete(source.file);
+      // Pretty JSON nesting adds indentation; twice the standalone entry size
+      // bounds it. A one-row CSV includes its header, another safe overestimate.
+      upperSize += bytes.length + 2 * Buffer.byteLength(JSON.stringify(entry, null, 2)) + Buffer.byteLength(indexCsv([entry]));
+      if (!nearLimit()) continue;
+      const proposed = publication();
+      if (proposed.size > budget) {
+        additions.delete(source.file);
+        entries.delete(source.file);
+        if (previousMissing) missingByFile.set(source.file, previousMissing);
+        state.cursor = previousCursor;
+        stopped = 'budget';
+        break;
+      }
+      published = proposed;
+      upperSize = proposed.size;
     } catch { /* Unknown/oversized responses are left pending, never labelled missing. */ }
   }
-  // Metadata is additive too: keep historical names and all old files.
-  for (const source of sources) {
-    const entry = entries.get(source.file);
-    if (!entry) continue;
-    for (const key of ['channel_ids', 'channel_names', 'countries']) entry[key] = unique([...entry[key], ...source[key]]);
-  }
-  const sorted = [...entries.values()].sort((a,b) => compare(a.file,b.file));
-  const absent = [...missingByFile.values()].sort((a,b) => compare(a.file,b.file));
-  const coverage = coverageForCatalog(sorted, absent);
-  const files = new Map();
-  const putJson = (file, value) => files.set(file, Buffer.from(JSON.stringify(value, null, 2) + '\n'));
-  putJson('manifest.json', { version: 1, entries: sorted, coverage });
-  putJson('missing.json', absent);
-  putJson('unsupported.json', unsupported);
-  putJson('fetch-state.json', state);
-  files.set('index.csv', Buffer.from(indexCsv(sorted)));
-  const readme = await readFile(join(dir, 'README.md'), 'utf8');
-  if (!/<!-- coverage:start -->[\s\S]*?<!-- coverage:end -->/.test(readme)) throw new Error('README coverage marker missing; nothing written');
-  const status = `${coverage.status === 'ready' ? 'Coverage' : 'Being filled'}: **${coverage.mirrored.toLocaleString('en-US')} / ${(coverage.total - coverage.taken_down - coverage.missing).toLocaleString('en-US')} (${coverage.percent}%)** of Imgur logos not known to be unavailable; ${coverage.missing} confirmed missing, ${coverage.taken_down} taken down, ${coverage.unsupported} unsupported URLs excluded (see [unsupported.json](unsupported.json)). Unchecked URLs count toward the target. Announced only at 95% coverage.`;
-  files.set('README.md', Buffer.from(readme.replace(/<!-- coverage:start -->[\s\S]*?<!-- coverage:end -->/, `<!-- coverage:start -->\n${status}\n<!-- coverage:end -->`)));
-  // Include the ENTIRE published tree, not just image bytes. Exclude only git internals.
-  async function overhead(path, relative = '') {
-    let total = 0;
-    for (const item of await readdir(path, { withFileTypes: true })) {
-      if (!relative && (item.name === '.git' || item.name === 'imgur')) continue;
-      const name = relative ? `${relative}/${item.name}` : item.name;
-      if (item.isSymbolicLink()) throw new Error('Unexpected symlink');
-      if (item.isDirectory()) total += await overhead(join(path,item.name), name);
-      else if (!files.has(name)) total += (await readFile(join(path,item.name))).length;
-    }
-    return total;
-  }
-  const size = sorted.reduce((sum,e) => sum + e.bytes, 0) + [...files.values()].reduce((sum,b) => sum + b.length, 0) + await overhead(dir);
-  if (size > budget) throw new Error('Pages 900 MB budget exceeded; nothing written');
+  let final = publication();
+  // Even a missing verdict or cursor update can grow metadata at the limit.
+  // Keep the last fitting publication; omitted verdicts remain pending next run.
+  if (final.size > budget) { final = published; stopped = 'budget'; }
+  const { files, coverage, size } = final;
   const changed = [];
   for (const [file, bytes] of [...additions, ...files]) {
     const old = await readFile(join(dir,file)).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
@@ -201,7 +243,11 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
     await rename(join(dir,`${file}.tmp`), join(dir,file));
     changed.push(file);
   }
-  return { mode: 'apply', attempts, added: additions.size, stopped, coverage, changed };
+  return { mode: 'apply', attempts, added: additions.size, stopped, remaining_mb: (budget - size) / 1_000_000, coverage, changed };
+}
+export function printResult(result, log = console.log) {
+  log(JSON.stringify(result, null, 2));
+  if (result.remaining_mb < 20) log('::warning::Logo collection has ' + result.remaining_mb.toFixed(2) + ' MB left in its Pages budget.');
 }
 async function main() {
   const args = process.argv.slice(2);
@@ -218,6 +264,7 @@ async function main() {
   };
   const data = fixture ? JSON.parse(await readFile(fixture,'utf8')) : { logos: await get('logos'), channels: await get('channels') };
   const cap = Number(args.find(a => a.startsWith('--cap='))?.slice(6) ?? 1000);
-  console.log(JSON.stringify(await run({ dir: process.cwd(), ...data, apply: args.includes('--apply'), cap }), null, 2));
+  const result = await run({ dir: process.cwd(), ...data, apply: args.includes('--apply'), cap });
+  printResult(result);
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) main().catch(error => { console.error(error.message); process.exitCode = 1; });

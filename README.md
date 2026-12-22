@@ -59,8 +59,11 @@ published Pages address before changing any links.
 
 The Pages prefix works for every file in the index. GitHub Pages allows a
 [published site up to 1 GB](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits);
-our sync refuses an export above 900 MB before publication, including the page
-and index files. Pages also has a soft bandwidth limit of 100 GB/month; this is
+our sync refuses an export above 980 MB before publication, including the page
+and index files. Near the limit, a run saves the originals that fit in its own
+order, then stops fetching and leaves the rest pending. Its result reports
+the remaining MB; below 20 MB it prints a warning and still succeeds.
+Logos are never resized or re-encoded. Pages also has a soft bandwidth limit of 100 GB/month; this is
 a community mirror, without a service guarantee. jsDelivr's
 [package limits](https://www.jsdelivr.com/documentation) make it unsuitable as
 the default prefix for a large, growing collection. GitHub Pages needs no build
