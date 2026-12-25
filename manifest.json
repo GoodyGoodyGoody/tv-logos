@@ -424524,9 +424524,9 @@
   ],
   "channels": [],
   "coverage": {
-    "total": 23463,
+    "total": 23462,
     "mirrored": 23436,
-    "missing": 27,
+    "missing": 26,
     "taken_down": 0,
     "remaining": 0,
     "percent": 100,
