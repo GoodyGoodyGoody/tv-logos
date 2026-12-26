@@ -4731,10 +4731,12 @@
       "file": "imgur/0eFt69c.png",
       "imgur_url": "https://i.imgur.com/0eFt69c.png",
       "channel_ids": [
-        "JewishLifeTV.us"
+        "JewishLifeTV.us",
+        "JewishLifeTelevision.us"
       ],
       "channel_names": [
-        "Jewish Life TV"
+        "Jewish Life TV",
+        "Jewish Life Television"
       ],
       "countries": [
         "US"
@@ -71617,9 +71619,11 @@
       "bytes": 7053,
       "sha256": "e52dbf3532189fa602aa4b37b92c34c7f4f2513c0a5008fde43cc216d6e0e125",
       "channel_ids": [
+        "ESNETV.us",
         "ElSembradorNuevaEvangelizacionESNE.us"
       ],
       "channel_names": [
+        "ESNE TV",
         "El Sembrador Nueva Evangelizacion ESNE"
       ],
       "countries": [
@@ -83335,10 +83339,12 @@
       "bytes": 7603,
       "sha256": "73927f84a78af3a8d5356bb74357747425cbf4787a23cdf3693d6251a19ca3b0",
       "channel_ids": [
-        "AmericasVoiceNews.us"
+        "AmericasVoiceNews.us",
+        "RealAmericasVoice.us"
       ],
       "channel_names": [
-        "America's Voice News"
+        "America's Voice News",
+        "Real America's Voice"
       ],
       "countries": [
         "US"
@@ -91563,13 +91569,15 @@
         "DCCouncilHearingRoom123.us",
         "DCCouncilHearingRoom412.us",
         "DCN.us",
-        "DKN.us"
+        "DKN.us",
+        "DistrictofColumbiaNetwork.us"
       ],
       "channel_names": [
         "DC Council Hearing Room 123",
         "DC Council Hearing Room 412",
         "DCN",
-        "DKN"
+        "DKN",
+        "District of Columbia Network"
       ],
       "countries": [
         "US"
@@ -101907,9 +101915,11 @@
       "bytes": 4745,
       "sha256": "289114dfd9d2e3fd9be5a30a78e7a7aa2e1dc09887e712605e6f58f60366333c",
       "channel_ids": [
+        "FETV.us",
         "FamilyEntertainmentTV.us"
       ],
       "channel_names": [
+        "FETV",
         "Family Entertainment TV"
       ],
       "countries": [
@@ -376731,10 +376741,12 @@
       "file": "imgur/sy2K2Kk.png",
       "imgur_url": "https://i.imgur.com/sy2K2Kk.png",
       "channel_ids": [
-        "WGNHD.us"
+        "WGNHD.us",
+        "WGNTV91.us"
       ],
       "channel_names": [
-        "WGN-HD"
+        "WGN-HD",
+        "WGN-TV 9.1"
       ],
       "countries": [
         "US"
@@ -414090,6 +414102,28 @@
       "sha256": "14988c385d614743eeaf601ddf483a253ea52d6e70ce6cdf28bcc26074f7d11f"
     },
     {
+      "file": "imgur/yRni2rT.png",
+      "imgur_url": "https://i.imgur.com/yRni2rT.png",
+      "channel_ids": [
+        "News24OnlineLivestream1.au",
+        "News24OnlineLivestream2.au",
+        "News24OnlineLivestream3.au"
+      ],
+      "channel_names": [
+        "News24 Online Livestream 1",
+        "News24 Online Livestream 2",
+        "News24 Online Livestream 3"
+      ],
+      "countries": [
+        "AU"
+      ],
+      "format": "png",
+      "width": null,
+      "height": null,
+      "bytes": 448558,
+      "sha256": "9b3e9d5f6f8230530e37002793bced133f7d98c71516585ebecbb26bc10f3082"
+    },
+    {
       "file": "imgur/yS3sqIv.png",
       "imgur_url": "https://i.imgur.com/yS3sqIv.png",
       "channel_ids": [
@@ -424524,8 +424558,8 @@
   ],
   "channels": [],
   "coverage": {
-    "total": 23461,
-    "mirrored": 23435,
+    "total": 23462,
+    "mirrored": 23436,
     "missing": 26,
     "taken_down": 0,
     "remaining": 0,
