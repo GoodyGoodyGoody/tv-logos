@@ -9768,6 +9768,24 @@
       ]
     },
     {
+      "file": "imgur/1NoidcM.png",
+      "imgur_url": "https://i.imgur.com/1NoidcM.png",
+      "channel_ids": [
+        "KozaTV.tr"
+      ],
+      "channel_names": [
+        "Koza TV"
+      ],
+      "countries": [
+        "TR"
+      ],
+      "format": "png",
+      "width": null,
+      "height": null,
+      "bytes": 6211,
+      "sha256": "9c8c8645c9917cd7a08d4f46dda0011e37b2715db3b48e64299015ae3a990fc8"
+    },
+    {
       "file": "imgur/1NpIrAF.png",
       "imgur_url": "https://i.imgur.com/1NpIrAF.png",
       "channel_ids": [
@@ -10216,6 +10234,24 @@
       "countries": [
         "IN"
       ]
+    },
+    {
+      "file": "imgur/1TBbo2C.jpeg",
+      "imgur_url": "https://i.imgur.com/1TBbo2C.jpeg",
+      "channel_ids": [
+        "GunguTV.mz"
+      ],
+      "channel_names": [
+        "Gungu TV"
+      ],
+      "countries": [
+        "MZ"
+      ],
+      "format": "jpeg",
+      "width": null,
+      "height": null,
+      "bytes": 29148,
+      "sha256": "b3b0711ce97a8ff37a43333d2c2e070ccc2ab3f8dcc59c3159f37682643a13fe"
     },
     {
       "imgur_url": "https://i.imgur.com/1TTFbZh.png",
@@ -163823,6 +163859,24 @@
       "height": null,
       "bytes": 66408,
       "sha256": "7532d55eb421cc8b91ea2e4528951472f9d3b86805b521d3023e00430f49f7d8"
+    },
+    {
+      "file": "imgur/NnavIAU.jpeg",
+      "imgur_url": "https://i.imgur.com/NnavIAU.jpeg",
+      "channel_ids": [
+        "GospelTV.mz"
+      ],
+      "channel_names": [
+        "Gospel TV"
+      ],
+      "countries": [
+        "MZ"
+      ],
+      "format": "jpeg",
+      "width": null,
+      "height": null,
+      "bytes": 22806,
+      "sha256": "7a71c17d6c0f2e4737be7f48f530da8410e672ab1573c1a13a1a7826a51e4697"
     },
     {
       "file": "imgur/NnkSyta.png",
@@ -424558,8 +424612,8 @@
   ],
   "channels": [],
   "coverage": {
-    "total": 23462,
-    "mirrored": 23436,
+    "total": 23464,
+    "mirrored": 23438,
     "missing": 26,
     "taken_down": 0,
     "remaining": 0,
