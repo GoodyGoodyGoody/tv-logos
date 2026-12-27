@@ -22,7 +22,7 @@ You can also [search by channel name or country and copy a logo address](https:/
 [Broadcast Atlas](https://broadcastatlas.com)'s own playlists already serve working logos.
 
 <!-- coverage:start -->
-Coverage: **23,438 / 23,438 (100%)** of Imgur logos not known to be unavailable; 26 confirmed missing, 0 taken down, 2 unsupported URLs excluded (see [unsupported.json](unsupported.json)). Unchecked URLs count toward the target. Announced only at 95% coverage.
+Being filled: **23449 mirrored originals**. Coverage awaits the next GitHub catalog refresh.
 <!-- coverage:end -->
 
 ## Add a new channel logo
@@ -43,15 +43,21 @@ for the step-by-step guide, or
 
 Imgur has blocked UK users since September 30, 2025. This mirrors the original
 channel logos referenced by iptv-org so existing references can keep working,
-and hosts new community-added logos under `channels/`.
-Full-size originals are copied byte-for-byte, without resizing or re-encoding.
+and hosts channel logos under `channels/` (by iptv-org ID and optional `@Feed`)
+and `channels-other/` (for TV channels without an iptv-org ID).
+To stay comfortably below GitHub Pages' 1 GB limit, large pictures in `imgur/`
+may be losslessly repacked without changing a single pixel (checked
+pixel-for-pixel); file names stay the same, and any picture that does not get
+smaller stays as it is.
 
 Seeded from stored originals and maintained twice daily (03:41 and 15:41 UTC) on GitHub's servers by
 [Broadcast Atlas](https://broadcastatlas.com). The workflow reads iptv-org's
-public logos and channels lists. It fetches at most 1,000 missing files per run,
-at most one request per second, stops on 429 with a persisted cooldown, and
-retries confirmed 404/410 removals at most weekly. It never changes `channels/`
-and never deletes or re-adds a taken-down file. Unchecked URLs count toward the
+public logos and channels lists. It fetches at most 1,000 missing files per run
+(both Imgur logos into `imgur/` and non-Imgur channel logos into `channels/`),
+at most one request per second, backs off on 429 with a persisted cooldown, and
+retries confirmed 404/410 removals at most weekly. It never changes a picture
+that a person added or fixed in `channels/`, and never deletes or re-adds a
+taken-down or removed file. Unchecked URLs count toward the
 Imgur coverage target; only recent confirmed removals are excluded. Names and
 countries are retained in the index.
 Malformed Imgur addresses are skipped and listed in [unsupported.json](unsupported.json),
@@ -65,7 +71,8 @@ published address before changing any links.
 ## Addresses and index
 
 - Mirrored Imgur logos: `https://logos.broadcastatlas.com/imgur/`
-- Community-added channel logos: `https://logos.broadcastatlas.com/channels/`
+- Channel logos (iptv-org ID): `https://logos.broadcastatlas.com/channels/`
+- Channel logos (other TV channels): `https://logos.broadcastatlas.com/channels-other/`
 - Search page: `https://logos.broadcastatlas.com/`
 - GitHub raw prefix: `https://raw.githubusercontent.com/GoodyGoodyGoody/tv-logos/main/imgur/`
 - [index.csv](index.csv): source address, filename, detected format, original
@@ -73,17 +80,22 @@ published address before changing any links.
   iptv-org channel identifiers, names and countries.
   Multiple values are separated by ` | `; CSV fields are quoted. Labels that start
   with spreadsheet formula characters have a leading apostrophe for safe viewing.
-- [manifest.json](manifest.json): the same Imgur records plus community `channels/` logos as JSON, without spreadsheet escaping.
+- [channels.csv](channels.csv): `channels/` and `channels-other/` logos with
+  channel ID, feed, names, countries, byte count, SHA256, source address
+  (`source_url`), and origin (`from the station` or `sent in`).
+- [manifest.json](manifest.json): the same Imgur, `channels/`, and
+  `channels-other/` records as JSON, without spreadsheet escaping.
 
 The old `https://goodygoodygoody.github.io/tv-logos/` address forwards here for now.
 
 The `logos.broadcastatlas.com` address works for every file in the index. GitHub Pages allows a
 [published site up to 1 GB](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits);
-our sync refuses an export above 980 MB before publication, including `channels/`, the page,
-and index files. Near the limit, a run saves the originals that fit in its own
-order, then stops fetching and leaves the rest pending. Its result reports
-the remaining MB; below 20 MB it prints a warning and still succeeds.
-Logos are never resized or re-encoded. Pages also has a soft bandwidth limit of 100 GB/month; this is
+our sync refuses an export above 980 MB before publication, including `channels/`, `channels-other/`, the page,
+and index files. To make sure people's additions and fixes always fit, the automatic daily job stops adding new
+logos once the collection is within 40 MB of the 980 MB limit (at 940 MB), says so in the run's output, and
+leaves the rest pending. Its result reports the remaining MB; below 20 MB it prints a warning and still succeeds.
+Pictures in `imgur/` are never resized or lossily re-encoded; lossless repacking
+changes zero pixels. Pages also has a soft bandwidth limit of 100 GB/month; this is
 a community mirror, without a service guarantee. jsDelivr's
 [package limits](https://www.jsdelivr.com/documentation) make it unsuitable as
 the default prefix for a large, growing collection. GitHub Pages needs no build

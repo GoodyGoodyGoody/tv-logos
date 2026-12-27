@@ -1,3 +1,5 @@
 imgur/* -text
 channels/* -text
+channels-other/* -text
 index.csv -text
+channels.csv -text

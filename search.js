@@ -40,10 +40,11 @@ fetch("manifest.json").then(response => {
   if (line) line.textContent = coverage && coverage.percent != null ?
     `${coverage.status === "ready" ? "Coverage" : "Being filled"}: ${coverage.mirrored} mirrored, ${coverage.percent}% coverage. ${coverage.missing ?? 0} confirmed missing. ${coverage.unsupported ?? 0} unsupported URLs excluded (unsupported.json). Announced only at 95%.` :
     "Being filled. Coverage awaits the next catalog refresh.";
-  const combined = [...(manifest.entries || []), ...(manifest.channels || [])];
+  const combined = [...(manifest.entries || []), ...(manifest.channels || []), ...(manifest.channels_other || [])];
   channels = combined.map(row => ({ ...row,
+    channel_ids: row.channel_ids || (row.channel_id ? [row.channel_id] : []),
     url: new URL(row.file, location.href).href,
-    search: fold([...(row.channel_names || []), ...(row.countries || []), ...(row.channel_ids || []), row.feed || "", row.file].join(" ")),
+    search: fold([...(row.channel_names || []), ...(row.countries || []), ...(row.channel_ids || []), row.channel_id || "", row.feed || "", row.file].join(" ")),
   }));
   input.disabled = false; render();
 }).catch(() => { statusLine.textContent = "The index could not be loaded. Please try again later, or download index.csv."; });

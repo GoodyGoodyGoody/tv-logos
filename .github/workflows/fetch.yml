@@ -32,7 +32,10 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git add imgur manifest.json index.csv missing.json unsupported.json fetch-state.json README.md
-            git commit -m 'Fill missing Imgur originals and update coverage'
+            if [ -d channels ]; then git add channels; fi
+            if [ -f channels.csv ]; then git add channels.csv; fi
+            if [ -f removed.json ]; then git add removed.json; fi
+            git commit -m 'Fill missing Imgur and channel logos and update coverage'
             git push origin HEAD:main
           fi
       # GITHUB_TOKEN commits do not trigger branch-based Pages builds. Deploy here.
@@ -42,6 +45,9 @@ jobs:
           mkdir _site
           cp -r imgur index.html search.js manifest.json index.csv takedowns.json missing.json unsupported.json README.md .nojekyll _site/
           if [ -d channels ]; then cp -r channels _site/; fi
+          if [ -d channels-other ]; then cp -r channels-other _site/; fi
+          if [ -f channels.csv ]; then cp channels.csv _site/; fi
+          if [ -f removed.json ]; then cp removed.json _site/; fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
