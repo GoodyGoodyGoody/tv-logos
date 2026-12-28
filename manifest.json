@@ -88028,6 +88028,24 @@
       ]
     },
     {
+      "file": "imgur/CkC7nPS.png",
+      "imgur_url": "https://i.imgur.com/CkC7nPS.png",
+      "channel_ids": [
+        "KTVEnglish.de"
+      ],
+      "channel_names": [
+        "K-TV English"
+      ],
+      "countries": [
+        "DE"
+      ],
+      "format": "png",
+      "width": null,
+      "height": null,
+      "bytes": 81477,
+      "sha256": "c4bf6823e42061a3eff65639d8dd289233edd61c344fc9889601b40729036656"
+    },
+    {
       "imgur_url": "https://i.imgur.com/CkcpL11.png",
       "file": "imgur/CkcpL11.png",
       "format": "png",
@@ -513244,12 +513262,12 @@
     }
   ],
   "coverage": {
-    "total": 22773,
-    "mirrored": 22753,
+    "total": 22775,
+    "mirrored": 22754,
     "missing": 20,
     "taken_down": 0,
-    "remaining": 0,
-    "percent": 100,
+    "remaining": 1,
+    "percent": 99.99,
     "status": "ready",
     "unsupported": 2
   },
