@@ -37,7 +37,8 @@ export function channelStem(channelId, feed = null) {
   return feed ? `channels/${channelId}@${feed}` : `channels/${channelId}`;
 }
 const validFile = file => typeof file === 'string' && file.startsWith('imgur/') && imgurFile(`https://i.imgur.com/${file.slice(6)}`) === file;
-const validTakedown = file => validFile(file) || channelFile(file) !== null || channelOtherFile(file) !== null;
+const madeFile = file => typeof file === 'string' && !file.includes('..') && /^made\/[A-Za-z0-9][A-Za-z0-9._@-]*\.(png|jpe?g|webp)$/.test(file);
+const validTakedown = file => validFile(file) || channelFile(file) !== null || channelOtherFile(file) !== null || madeFile(file);
 function isGeneratedAvatarUrl(value) {
   if (typeof value !== 'string') return false;
   try {
@@ -74,7 +75,7 @@ export function catalogSources(logos, channels, skipIds = new Set()) {
     if (file) {
       const group = groups.get(file) ?? { file, imgur_url: `https://i.imgur.com/${file.slice(6)}`, channel_ids: [], channel_names: [], countries: [] };
       // logos.json uses "channel"; channel names/countries come from channels.json.
-      group.channel_ids = unique([...group.channel_ids, logo.channel]);
+      group.channel_ids = unique([...group.channel_ids, feed ? `${logo.channel}@${feed}` : logo.channel]);
       group.channel_names = unique([...group.channel_names, channel?.name]);
       group.countries = unique([...group.countries, channel?.country]);
       groups.set(file, group);
@@ -247,19 +248,31 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
   const coverageForCatalog = (entries, missing) => ({ ...coverageFor(sources, entries, blocked, missing, now), unsupported: unsupported.length });
   const hostRetryAfter = state.host_retry_after && typeof state.host_retry_after === 'object' ? { ...state.host_retry_after } : {};
   const entries = new Map();
+  const removedFiles = new Set(removedList);
   for (const entry of manifest.entries) {
     if (!validFile(entry.file) || blocked.includes(entry.file) || entries.has(entry.file)) throw new Error('Invalid manifest file');
-    const bytes = await readFile(join(dir, entry.file));
-    if (bytes.length !== entry.bytes || digest(bytes) !== entry.sha256) throw new Error('Existing image integrity failed');
-    entries.set(entry.file, entry);
+    const bytes = await readFile(join(dir, entry.file)).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
+    if (!bytes) { removedFiles.add(entry.file); continue; }
+    let format;
+    try { format = imageFormat(bytes); } catch { throw new Error('Existing image integrity failed'); }
+    if (!bytes.length || bytes.length > MAX_IMAGE) throw new Error('Existing image integrity failed');
+    entries.set(entry.file, { ...entry, format, bytes: bytes.length, sha256: digest(bytes) });
   }
   const onDisk = await readdir(join(dir, 'imgur')).catch(error => { if (error.code === 'ENOENT') return []; throw error; });
-  if (onDisk.some(name => !entries.has(`imgur/${name}`))) throw new Error('Unindexed image; inspect before updating');
+  const sourcesByFile = new Map(sources.map(s => [s.file, s]));
+  for (const name of onDisk) {
+    const file = `imgur/${name}`;
+    if (entries.has(file)) continue;
+    const source = sourcesByFile.get(file);
+    if (!validFile(file) || !source || blocked.includes(file)) throw new Error('Unindexed image; inspect before updating');
+    const bytes = await readFile(join(dir, file));
+    if (!bytes.length || bytes.length > MAX_IMAGE) throw new Error('Invalid image size');
+    entries.set(file, { ...source, format: imageFormat(bytes), width: null, height: null, bytes: bytes.length, sha256: digest(bytes) });
+  }
 
   const channelsById = new Map(channels.map(c => [c.id, c]));
   const prevChannelsByFile = new Map((manifest.channels ?? []).map(c => [c.file, c]));
   const prevOtherByFile = new Map((manifest.channels_other ?? []).map(c => [c.file, c]));
-  const removedFiles = new Set(removedList);
   const blockedStems = new Set(blocked.map(f => {
     const parsed = channelFile(f);
     return parsed ? channelStem(parsed.channel_id, parsed.feed) : null;
@@ -344,8 +357,28 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
     }
   }
 
+  // Human-made pictures use the same exact ID filename convention. They are
+  // indexed for ordinary public users; nobody needs access to this checkout.
+  const madeItems = await readdir(join(dir, 'made'), { withFileTypes: true }).catch(error => { if (error.code === 'ENOENT') return []; throw error; });
+  const madeEntries = [];
+  for (const item of madeItems) {
+    if (item.name.startsWith('.')) continue;
+    if (!item.isFile() || item.isSymbolicLink()) throw new Error('Unexpected entry in made/');
+    const file = `made/${item.name}`;
+    if (!madeFile(file) || blocked.includes(file)) throw new Error('Invalid or taken-down made picture');
+    const bytes = await readFile(join(dir, file));
+    if (!bytes.length || bytes.length > MAX_IMAGE || !staticChannelFormat(bytes)) throw new Error('Invalid made image');
+    const upstream = channelFile(file.replace(/^made\//, 'channels/'));
+    const internalId = item.name.replace(/\.[^.]+$/, '');
+    if (!upstream && !channelOtherFile(`channels-other/${item.name}`)) throw new Error('Invalid made channel ID');
+    madeEntries.push({ file, channel_id: upstream?.channel_id ?? internalId, feed: upstream?.feed ?? null,
+      internal: !upstream, bytes: bytes.length, sha256: digest(bytes) });
+  }
+  madeEntries.sort((a, b) => compare(a.file, b.file));
+  for (const prev of manifest.made ?? []) if (!madeEntries.some(e => e.file === prev.file) && !blocked.includes(prev.file)) removedFiles.add(prev.file);
+
   const missingByFile = new Map(missing.map(m => [m.file, m]));
-  const pending = sources.filter(s => !blocked.includes(s.file) && !entries.has(s.file) &&
+  const pending = sources.filter(s => !blocked.includes(s.file) && !removedFiles.has(s.file) && !entries.has(s.file) &&
     (!missingByFile.has(s.file) || now - Date.parse(missingByFile.get(s.file).checked_at) >= WEEK));
   const ordered = [...pending.filter(s => s.file > state.cursor), ...pending.filter(s => s.file <= state.cursor)];
   const candidates = ordered.slice(0, cap);
@@ -401,7 +434,11 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
   for (const source of sources) {
     const entry = entries.get(source.file);
     if (!entry) continue;
-    for (const key of ['channel_ids', 'channel_names', 'countries']) entry[key] = unique([...entry[key], ...source[key]]);
+    // Old manifests lost feed specificity. Replace the mappings for a current
+    // upstream channel, retaining historical IDs from unrelated channels.
+    const currentIds = new Set(source.channel_ids.map(id => id.split('@')[0]));
+    entry.channel_ids = unique([...entry.channel_ids.filter(id => !currentIds.has(id.split('@')[0])), ...source.channel_ids]);
+    for (const key of ['channel_names', 'countries']) entry[key] = unique([...entry[key], ...source[key]]);
   }
   for (const [host, until] of Object.entries(hostRetryAfter)) {
     if (!Number.isFinite(Date.parse(until)) || Date.parse(until) <= now) delete hostRetryAfter[host];
@@ -422,6 +459,7 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
     const files = new Map();
     const putJson = (file, value) => files.set(file, Buffer.from(JSON.stringify(value, null, 2) + '\n'));
     const manifestObj = { version: 1, entries: sorted, channels: sortedChannels, coverage };
+    if (madeEntries.length || manifest.made) manifestObj.made = madeEntries;
     if (channelOtherEntries.length) manifestObj.channels_other = channelOtherEntries;
     putJson('manifest.json', manifestObj);
     putJson('missing.json', absent);

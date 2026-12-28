@@ -5,6 +5,12 @@ If your playlist or TV guide has broken Imgur logos, replace
 Keep the file name exactly as it is, including capital letters and extension.
 In your player, load the saved, fixed file. Keep your original as a backup.
 
+Broadcast Atlas uses this public collection in the same way as other users.
+To change its logo, fix the picture here first. The site takes published changes
+the next morning and serves its own saved copy, including a small version.
+Human-made pictures in `made/<channel ID>[@<feed>].png` are a last choice after
+`channels/` and `imgur/`; the daily public manifest indexes them too.
+
 On macOS, Linux, or Windows with Git Bash, these commands make a new copy
 of an M3U playlist or XMLTV guide you already downloaded:
 

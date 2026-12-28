@@ -46,6 +46,7 @@ jobs:
           cp -r imgur index.html search.js manifest.json index.csv takedowns.json missing.json unsupported.json README.md .nojekyll _site/
           if [ -d channels ]; then cp -r channels _site/; fi
           if [ -d channels-other ]; then cp -r channels-other _site/; fi
+          if [ -d made ]; then cp -r made _site/; fi
           if [ -f channels.csv ]; then cp channels.csv _site/; fi
           if [ -f removed.json ]; then cp removed.json _site/; fi
       - uses: actions/upload-pages-artifact@v3
