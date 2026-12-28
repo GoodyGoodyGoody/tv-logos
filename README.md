@@ -22,7 +22,7 @@ You can also [search by channel name or country and copy a logo address](https:/
 [Broadcast Atlas](https://broadcastatlas.com)'s own playlists already serve working logos.
 
 <!-- coverage:start -->
-Being filled: **23449 mirrored originals**. Coverage awaits the next GitHub catalog refresh.
+Coverage: **22,753 / 22,753 (100%)** of Imgur logos not known to be unavailable; 20 confirmed missing, 0 taken down, 2 unsupported URLs excluded (see [unsupported.json](unsupported.json)). Unchecked URLs count toward the target. Announced only at 95% coverage.
 <!-- coverage:end -->
 
 ## Add a new channel logo

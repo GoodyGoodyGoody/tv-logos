@@ -1,4 +1,8 @@
 {
   "cursor": "imgur/ZZEvehR.png",
-  "retry_after": null
+  "retry_after": null,
+  "channel_cursor": "channels/Declassified.ca",
+  "host_retry_after": {
+    "web.archive.org": "2026-12-28T00:51:09.159Z"
+  }
 }
