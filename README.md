@@ -1,15 +1,22 @@
 # Fix my logos
 
-If your playlist or TV guide has broken Imgur logos, replace
-`https://i.imgur.com/` with `https://logos.broadcastatlas.com/imgur/`.
-Keep the file name exactly as it is, including capital letters and extension.
-In your player, load the saved, fixed file. Keep your original as a backup.
+The easiest way to repair broken Imgur logos in an M3U playlist or XMLTV TV guide
+(`.xml` or `.xml.gz`) is **[Fix my logos on Broadcast Atlas](https://broadcastatlas.com/fix-logos)**.
+Everything runs in your browser without commands or uploading your file, and it can
+also fill in missing logos by channel ID.
 
 Broadcast Atlas uses this public collection in the same way as other users.
 To change its logo, fix the picture here first. The site takes published changes
 the next morning and serves its own saved copy, including a small version.
 Human-made pictures in `made/<channel ID>[@<feed>].png` are a last choice after
 `channels/` and `imgur/`; the daily public manifest indexes them too.
+
+### Or use terminal commands
+
+If you prefer the command line, replace `https://i.imgur.com/` with
+`https://logos.broadcastatlas.com/imgur/`. Keep the file name exactly as it is,
+including capital letters and extension. In your player, load the saved, fixed
+file and keep your original as a backup.
 
 On macOS, Linux, or Windows with Git Bash, these commands make a new copy
 of an M3U playlist or XMLTV guide you already downloaded:
