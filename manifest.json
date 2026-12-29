@@ -119055,7 +119055,9 @@
         "FanDuelSportsNetworkSouthGeorgia.us",
         "FanDuelSportsNetworkSouthKentucky.us",
         "FanDuelSportsNetworkSouthMississippi.us",
+        "FanDuelSportsNetworkSouthNorthCarolina.us",
         "FanDuelSportsNetworkSouthNorthCarolinas.us",
+        "FanDuelSportsNetworkSouthSouthCarolina.us",
         "FanDuelSportsNetworkSouthSouthCarolinas.us",
         "FanDuelSportsNetworkSouthTennessee.us"
       ],
@@ -119063,7 +119065,9 @@
         "FanDuel Sports Network South Georgia",
         "FanDuel Sports Network South Kentucky",
         "FanDuel Sports Network South Mississippi",
+        "FanDuel Sports Network South North Carolina",
         "FanDuel Sports Network South North Carolinas",
+        "FanDuel Sports Network South South Carolina",
         "FanDuel Sports Network South South Carolinas",
         "FanDuel Sports Network South Tennessee"
       ],
@@ -523822,12 +523826,12 @@
     }
   ],
   "coverage": {
-    "total": 22775,
+    "total": 22776,
     "mirrored": 22754,
-    "missing": 17,
+    "missing": 14,
     "taken_down": 0,
-    "remaining": 4,
-    "percent": 99.98,
+    "remaining": 8,
+    "percent": 99.96,
     "status": "ready",
     "unsupported": 2
   },
