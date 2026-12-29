@@ -1,6 +1,6 @@
 // Standalone public-repository updater. No site credentials or third-party packages.
 import { createHash } from 'node:crypto';
-import { readFile, readdir, mkdir, writeFile, rename } from 'node:fs/promises';
+import { readFile, readdir, mkdir, writeFile, rename, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -456,10 +456,16 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
     const absent = [...missingByFile.values()].sort((a,b) => compare(a.file,b.file));
     const removedSorted = [...removedFiles].sort(compare);
     const coverage = coverageForCatalog(sorted, absent);
+    const newlyCoveredByReal = new Set();
+    for (const e of sortedChannels) if (additions.has(e.file)) newlyCoveredByReal.add(e.feed ? `${e.channel_id}@${e.feed}` : e.channel_id);
+    for (const e of sorted) if (additions.has(e.file)) for (const cid of e.channel_ids) newlyCoveredByReal.add(cid);
+    const madeKey = m => m.internal ? `internal:${m.channel_id}` : (m.feed ? `${m.channel_id}@${m.feed}` : m.channel_id);
+    const activeMade = madeEntries.filter(m => !newlyCoveredByReal.has(madeKey(m)));
+    const supersededMade = madeEntries.filter(m => newlyCoveredByReal.has(madeKey(m)));
     const files = new Map();
     const putJson = (file, value) => files.set(file, Buffer.from(JSON.stringify(value, null, 2) + '\n'));
     const manifestObj = { version: 1, entries: sorted, channels: sortedChannels, coverage };
-    if (madeEntries.length || manifest.made) manifestObj.made = madeEntries;
+    if (activeMade.length || manifest.made) manifestObj.made = activeMade;
     if (channelOtherEntries.length) manifestObj.channels_other = channelOtherEntries;
     putJson('manifest.json', manifestObj);
     putJson('missing.json', absent);
@@ -480,8 +486,9 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
     files.set('README.md', Buffer.from(readme.replace(/<!-- coverage:start -->[\s\S]*?<!-- coverage:end -->/, `<!-- coverage:start -->\n${status}\n<!-- coverage:end -->`)));
     const imgurSize = sorted.reduce((sum,e) => sum + e.bytes, 0);
     const channelsSize = sortedChannels.reduce((sum,e) => sum + e.bytes, 0);
-    const size = imgurSize + channelsSize + [...files.values()].reduce((sum,b) => sum + b.length, 0) + fixedBytes;
-    return { files, coverage, size };
+    const supersededBytes = supersededMade.reduce((sum,e) => sum + e.bytes, 0);
+    const size = imgurSize + channelsSize + [...files.values()].reduce((sum,b) => sum + b.length, 0) + Math.max(0, fixedBytes - supersededBytes);
+    return { files, coverage, size, supersededMade };
   }
   let attempts = 0, stopped = null;
   let published = publication();
@@ -646,7 +653,7 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
   // Even a missing verdict or cursor update can grow metadata at the limit.
   // Keep the last fitting publication; omitted verdicts remain pending next run.
   if (final.size > budget) { final = published; stopped = 'budget'; }
-  const { files, coverage, size } = final;
+  const { files, coverage, size, supersededMade } = final;
   const changed = [];
   for (const [file, bytes] of [...additions, ...files]) {
     const old = await readFile(join(dir,file)).catch(error => { if (error.code === 'ENOENT') return null; throw error; });
@@ -657,7 +664,13 @@ export async function run({ dir, logos, channels, apply = false, cap = 1000, bud
     await rename(join(dir,`${file}.tmp`), join(dir,file));
     changed.push(file);
   }
-  return { mode: 'apply', attempts, added: additions.size, channels_added: channelsAdded, stopped, remaining_mb: (budget - size) / 1_000_000, coverage, changed };
+  const removedMade = [];
+  for (const item of supersededMade) {
+    await unlink(join(dir, item.file)).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    removedMade.push(item.file);
+    changed.push(item.file);
+  }
+  return { mode: 'apply', attempts, added: additions.size, channels_added: channelsAdded, ...(removedMade.length ? { removed_made: removedMade } : {}), stopped, remaining_mb: (budget - size) / 1_000_000, coverage, changed };
 }
 export function printResult(result, log = console.log) {
   log(JSON.stringify(result, null, 2));

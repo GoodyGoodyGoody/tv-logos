@@ -63,3 +63,4 @@ ownership or endorsement is claimed.
 
 If you own a logo and want it removed, email **info@broadcastatlas.com** with
 the logo address. We remove the file and block it from being re-added.
+[What to write](https://broadcastatlas.com/takedown#logos).

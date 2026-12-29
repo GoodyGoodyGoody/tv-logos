@@ -176,7 +176,9 @@ export function checkChannelFile({ file, bytes, channelIds, takedowns = new Set(
     errors.push(parsed.error);
     return { ok: false, file, errors };
   }
-  if (takedowns.has(file)) {
+  // Any extension: a taken-down .png must not come back as a .webp.
+  const stem = file.replace(/[^.]+$/, '');
+  if ([...takedowns].some(t => t.startsWith(stem) && !t.slice(stem.length).includes('.'))) {
     errors.push('This logo was previously removed by a takedown request and cannot be re-added.');
   }
   if (!channelIds.has(parsed.channelId)) {

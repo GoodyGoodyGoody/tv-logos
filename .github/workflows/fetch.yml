@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '41 3,15 * * *'
   workflow_dispatch:
+    inputs:
+      quick:
+        description: Rebuild the pages at once after a takedown (fetches at most one new logo)
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -25,7 +30,9 @@ jobs:
         with:
           node-version: '24'
       - name: Fetch missing originals (at most 1000, one request per second)
-        run: node fetch.mjs --apply --cap=1000
+        env:
+          FETCH_CAP: ${{ inputs.quick && '1' || '1000' }}
+        run: node fetch.mjs --apply --cap="$FETCH_CAP"
       - name: Commit once if changed
         run: |
           if test -n "$(git status --porcelain)"; then

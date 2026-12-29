@@ -119,7 +119,8 @@ service or database: publish `main` from `/`, with the included `.nojekyll` file
 Logos are trademarks of their respective owners. They are hosted only so
 existing references and iptv-org entries keep working; no ownership or endorsement is claimed.
 Please send takedown requests to **info@broadcastatlas.com**, identifying the
-logo address (Imgur or `logos.broadcastatlas.com/channels/...`). We honor requests
+logo address (Imgur or `logos.broadcastatlas.com/channels/...`);
+[what to write is on Broadcast Atlas](https://broadcastatlas.com/takedown#logos). We honor requests
 by removing the file and listing its path in [takedowns.json](takedowns.json),
 which permanently prevents re-adding.
 No requester details are published. Old Git history and third-party caches may
