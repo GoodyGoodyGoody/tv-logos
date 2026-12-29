@@ -523824,10 +523824,10 @@
   "coverage": {
     "total": 22775,
     "mirrored": 22754,
-    "missing": 20,
+    "missing": 17,
     "taken_down": 0,
-    "remaining": 1,
-    "percent": 99.99,
+    "remaining": 4,
+    "percent": 99.98,
     "status": "ready",
     "unsupported": 2
   },
