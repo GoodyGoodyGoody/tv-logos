@@ -178458,8 +178458,7 @@
       "bytes": 8711,
       "sha256": "a03d8599dba5126073b15ab1fdc24b28c606c893c08c9c2a7232ad865a7925e8",
       "channel_ids": [
-        "Citytv.ca@CKSADT",
-        "Citytv.ca@CKSATV"
+        "Citytv.ca@CKSADT"
       ],
       "channel_names": [
         "Citytv"
@@ -523826,8 +523825,8 @@
     }
   ],
   "coverage": {
-    "total": 22776,
-    "mirrored": 22754,
+    "total": 22771,
+    "mirrored": 22749,
     "missing": 14,
     "taken_down": 0,
     "remaining": 8,
