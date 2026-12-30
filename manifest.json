@@ -488725,6 +488725,22 @@
       "origin": "from the station"
     },
     {
+      "file": "channels/MatchMusic.it.png",
+      "channel_id": "MatchMusic.it",
+      "feed": null,
+      "channel_ids": [
+        "MatchMusic.it"
+      ],
+      "channel_names": [
+        "Match Music"
+      ],
+      "countries": [
+        "IT"
+      ],
+      "bytes": 45292,
+      "sha256": "0653ba3dee73ca65767de4f21b59b7107c90a374be733c9ee2d46804a8619247"
+    },
+    {
       "file": "channels/MatchUltra.ru.webp",
       "channel_id": "MatchUltra.ru",
       "feed": null,
@@ -519576,6 +519592,38 @@
       "origin": "from the station"
     },
     {
+      "file": "channels/Univision.us@KUVNDT.webp",
+      "channel_id": "Univision.us",
+      "feed": "KUVNDT",
+      "channel_ids": [
+        "Univision.us"
+      ],
+      "channel_names": [
+        "Univision"
+      ],
+      "countries": [
+        "US"
+      ],
+      "bytes": 8592,
+      "sha256": "abbb50ffe9eadcf5487424ae7c46578375c3fcfb7ef0ee60f7a60c956eaacdde"
+    },
+    {
+      "file": "channels/Univision.us@WXTVDT.webp",
+      "channel_id": "Univision.us",
+      "feed": "WXTVDT",
+      "channel_ids": [
+        "Univision.us"
+      ],
+      "channel_names": [
+        "Univision"
+      ],
+      "countries": [
+        "US"
+      ],
+      "bytes": 8592,
+      "sha256": "abbb50ffe9eadcf5487424ae7c46578375c3fcfb7ef0ee60f7a60c956eaacdde"
+    },
+    {
       "file": "channels/Univision.us@West.webp",
       "channel_id": "Univision.us",
       "feed": "West",
@@ -521066,6 +521114,22 @@
       "sha256": "70ffafa262026470f13a9cf5db4332aa615170986921e7bdd38078995f72fce0",
       "source_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/WACX_logo_2021.png/960px-WACX_logo_2021.png",
       "origin": "from the station"
+    },
+    {
+      "file": "channels/WANF461.us.png",
+      "channel_id": "WANF461.us",
+      "feed": null,
+      "channel_ids": [
+        "WANF461.us"
+      ],
+      "channel_names": [
+        "WANF 46.1"
+      ],
+      "countries": [
+        "US"
+      ],
+      "bytes": 8605,
+      "sha256": "dbd5ac756cb8f7fc6a5135012caa51785a4d5a75c710a966ea6be9a5c19c6764"
     },
     {
       "file": "channels/WBTV641.us.webp",
@@ -523825,12 +523889,12 @@
     }
   ],
   "coverage": {
-    "total": 22771,
-    "mirrored": 22749,
-    "missing": 14,
+    "total": 22770,
+    "mirrored": 22748,
+    "missing": 10,
     "taken_down": 0,
-    "remaining": 8,
-    "percent": 99.96,
+    "remaining": 12,
+    "percent": 99.94,
     "status": "ready",
     "unsupported": 2
   },
@@ -526156,12 +526220,28 @@
       "sha256": "25e963d9917cc3c71f6670acbed7451013334ed25abf61e7aad1ce8f7205cfea"
     },
     {
+      "file": "made/StudioUniversalLatinAmerica.us@Mexico.png",
+      "channel_id": "StudioUniversalLatinAmerica.us",
+      "feed": "Mexico",
+      "internal": false,
+      "bytes": 6994,
+      "sha256": "0a915cfa9f0dca0fa76034b5d6f261b3f572bf180faf52d6f11952d919e26c84"
+    },
+    {
       "file": "made/SuvarnaNews.in@SD.png",
       "channel_id": "SuvarnaNews.in",
       "feed": "SD",
       "internal": false,
       "bytes": 5262,
       "sha256": "80ea9237c31b43909c775f40eb2f817cf7ab66fe46a951ea4bea8174cee94d07"
+    },
+    {
+      "file": "made/TCMLatinAmerica.us@Brazil.png",
+      "channel_id": "TCMLatinAmerica.us",
+      "feed": "Brazil",
+      "internal": false,
+      "bytes": 5478,
+      "sha256": "0a2852e9f4a3c382df09f0a1b6e1023ba929121e6ba51606b1c2e7948774737f"
     },
     {
       "file": "made/TCMLatinAmerica.us@Chile.png",
