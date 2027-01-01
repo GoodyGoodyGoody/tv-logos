@@ -327942,10 +327942,12 @@
       "bytes": 74681,
       "sha256": "d902cf72614ce2adecbc3709a5739854530a26b753561569282ab69210855d4f",
       "channel_ids": [
-        "BSTV.ci"
+        "BSTV.ci",
+        "BlackStreamTV.ci"
       ],
       "channel_names": [
-        "BS TV"
+        "BS TV",
+        "BlackStream TV"
       ],
       "countries": [
         "CI"
@@ -523891,10 +523893,10 @@
   "coverage": {
     "total": 22770,
     "mirrored": 22748,
-    "missing": 10,
+    "missing": 6,
     "taken_down": 0,
-    "remaining": 12,
-    "percent": 99.94,
+    "remaining": 16,
+    "percent": 99.92,
     "status": "ready",
     "unsupported": 2
   },
